@@ -77,6 +77,12 @@ function install(crewHome: string): void {
 const serverName = (line: string): string =>
   (JSON.parse(line) as { result: { serverInfo: { name: string } } }).result.serverInfo.name;
 
+// Kiro Crew's MCP gateway passes a server's args to its stub joined with '|' and splits them on every '|', so an
+// arg containing one (such as '||' in the inline script) reaches node in pieces and the server never starts.
+it("app.json's MCP args contain no '|'", () => {
+  expect(spec.args.filter((a) => a.includes('|'))).toEqual([]);
+});
+
 // dist/ is committed and CI rebuilds it before the tests.
 describe.runIf(existsSync(path.join(root, 'dist', 'server.mjs')))("app.json's MCP entry", () => {
   it.each([
